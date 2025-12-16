@@ -1,0 +1,65 @@
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: lab8_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: example_root_password
+      MYSQL_DATABASE: test_lab_db
+      MYSQL_USER: labuser
+      MYSQL_PASSWORD: labpass
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web1:
+    build:
+      context: ./project_web1
+      dockerfile: Dockerfile
+    container_name: lab8_web1
+    command: ["sh", "-c", "./wait-for-db.sh && python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"]
+    volumes:
+      - ./project_web1:/app
+    ports:
+      - "8001:8000"
+    environment:
+      - DB_HOST=db
+      - DB_NAME=test_lab_db
+      - DB_USER=labuser
+      - DB_PASSWORD=labpass
+      - DB_PORT=3306
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web2:
+    build:
+      context: ./project_web2
+      dockerfile: Dockerfile
+    container_name: lab8_web2
+    command: ["sh", "-c", "./wait-for-db.sh && python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"]
+    volumes:
+      - ./project_web2:/app
+    ports:
+      - "8002:8000"
+    environment:
+      - DB_HOST=db
+      - DB_NAME=test_lab_db
+      - DB_USER=labuser
+      - DB_PASSWORD=labpass
+      - DB_PORT=3306
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:
+
+

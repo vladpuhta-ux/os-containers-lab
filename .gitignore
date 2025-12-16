@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.sqlite3
+env/
+venv/
+project_web1/__pycache__/
+project_web2/__pycache__/
+db_data/
+*.log
+*.env
+
